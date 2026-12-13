@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="en" translate="no" data-game-mode="standalone">
+<html lang="zh-Hant" translate="no" data-game-mode="standalone">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://ebyutollcjcbxsvfpfzg.supabase.co wss://ebyutollcjcbxsvfpfzg.supabase.co https://ro-survivors-github-page.onrender.com wss://ro-survivors-github-page.onrender.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
     <style>#private-gate{position:fixed;inset:0;z-index:2147483647;background:#e8edf8;display:grid;place-items:center;font:16px system-ui;color:#263852}#private-gate[hidden],#private-gate [hidden]{display:none!important}#private-gate input{display:block;width:100%;box-sizing:border-box;padding:9px;margin:6px 0 12px;font:inherit}#private-gate section{max-height:95vh;overflow:auto}#private-gate #private-actions{display:flex;gap:8px}#private-gate section{width:min(92vw,460px);box-sizing:border-box;background:white;border:1px solid #9eb0d1;border-radius:12px;padding:24px;box-shadow:0 10px 35px #253c6326}#private-gate h1{font-size:24px;margin:0 0 12px}#private-gate select,#private-gate button{display:block;width:100%;padding:10px;margin:10px 0;font:inherit}#private-gate p{line-height:1.55}#private-gate a{color:#315d9e}#private-trial-badge{position:fixed;top:5px;left:5px;z-index:9999;padding:5px 9px;border-radius:5px;background:#18324c;color:white;font:12px system-ui}#private-trial-badge[hidden]{display:none}#private-trial-badge a{color:white}#private-gate{background:linear-gradient(135deg,#c0cce5,#e9edf7)}#private-gate section{border:2px solid #6a80a2;border-radius:5px}#private-gate button{border:1px solid #7a8cad;border-radius:4px;background:#e7edf7;color:#263852;cursor:pointer}#private-gate button:disabled{opacity:.5;cursor:default}#private-gate #private-start,#private-gate #private-login-submit{background:#365e99;color:white}#private-trial-badge button{font:inherit;margin-left:4px;cursor:pointer}#pb-register,#btn-delete,#btn-rename,#btn-move,#btn-sort,#save-transfer-actions,#save-code-actions,#town-room-open,#town-quick,#lobby-quick,body:not(.private-native-create) #btn-create,body:not(.private-native-create) #slots .slot.empty,body.private-native-create #btn-play,body.private-native-create #btn-town{display:none!important}
-#private-gate{background:linear-gradient(#101e3355,#101e3366),url('./splash/geffen.jpg') center/cover no-repeat}#private-gate section{padding:0;overflow:auto;background:#e9edf6;color:#263852}#private-gate .private-content{padding:18px 24px 22px}#private-gate h1{margin:0;padding:10px 14px;font-size:18px;color:#fff;background:linear-gradient(#6686bd,#35588e);text-align:center}#private-gate .private-logo{font:bold 35px Georgia,serif;letter-spacing:-1px;text-align:center;color:#385b91;text-shadow:1px 1px #fff;margin:4px 0 12px}#private-gate .private-logo b{color:#a9692b}#private-gate .private-note{font-size:12px;color:#506078}body.private-native-create #private-trial-badge{z-index:100000}</style>
+#private-gate{background:linear-gradient(#101e3355,#101e3366),url('./splash/geffen.jpg') center/cover no-repeat}#private-gate section{padding:0;overflow:auto;background:#e9edf6;color:#263852}#private-gate .private-content{padding:18px 24px 22px}#private-gate h1{margin:0;padding:10px 14px;font-size:18px;color:#fff;background:linear-gradient(#6686bd,#35588e);text-align:center}#private-gate .private-logo{font:bold 35px Georgia,serif;letter-spacing:-1px;text-align:center;color:#385b91;text-shadow:1px 1px #fff;margin:4px 0 12px}#private-gate .private-logo b{color:#a9692b}#private-gate .private-note{font-size:12px;color:#506078}body.private-native-create #private-trial-badge{z-index:100000}
+#private-auth-card .private-logo,#private-auth-card .private-note{display:none}#private-auth-card .private-content{padding:12px 4px}#private-auth-card .private-content p{margin:6px 0 12px}#private-auth-card .private-content input,#private-auth-card .private-content select{width:100%;box-sizing:border-box}#private-auth-card [hidden]{display:none!important}#private-auth-card .sp-submit{width:100%;margin-top:8px}#private-auth-card #private-roles select{margin:10px 0}body.private-native-select #btn-create,body.private-native-select #slots .slot.empty{display:revert!important}body.private-native-select #slots .slot.empty{display:flex!important}body.private-native-select #btn-create{display:inline-block!important}body.private-native-select #slots .slot{cursor:pointer}
+</style>
     <!-- el juego trae su propio inglés: el traductor del navegador rompía textos («+1 VIT» salía como «+1 years») -->
     <meta name="google" content="notranslate" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
@@ -915,6 +917,21 @@ function memoryStorage(){
 
 const $=id=>document.getElementById(id), msg=$('private-msg');
 const authStorage=window.sessionStorage;
+const splash=$('splash'), originalCard=splash.querySelector('.sp-card'), gate=$('private-gate');
+const originalPane=gate.querySelector('.private-content');
+const authCard=document.createElement('div');authCard.className='ro-window sp-card';authCard.id='private-auth-card';
+authCard.innerHTML='<div class="ro-title">私人伺服器 · Native 5</div><div class="ro-body"><div class="sp-tabs" role="tablist"><button type="button" id="private-tab-login" role="tab" class="active">登入</button><button type="button" id="private-tab-register" role="tab">註冊帳號</button></div></div>';
+authCard.querySelector('.ro-body').append(originalPane);originalCard.replaceWith(authCard);gate.hidden=true;
+const loginForm=$('private-login');loginForm.className='sp-pane';
+for(const label of loginForm.querySelectorAll('label'))label.className='sp-field';
+for(const b of originalPane.querySelectorAll('button'))b.className='ro-btn sp-submit';
+$('private-login-submit').classList.add('primary');$('private-register').classList.add('primary');
+$('private-register').hidden=true;
+let registerMode=false;
+function authTab(reg){registerMode=reg;$('private-tab-login').classList.toggle('active',!reg);$('private-tab-register').classList.toggle('active',reg);$('private-login-submit').textContent=reg?'建立帳號':'登入';$('private-password').autocomplete=reg?'new-password':'current-password';}
+$('private-tab-login').onclick=()=>authTab(false);$('private-tab-register').onclick=()=>authTab(true);
+function restoreNativeSplash(){gate.querySelector('section').append(originalPane);authCard.replaceWith(originalCard);gate.hidden=false;}
+
 const originalFetch=window.fetch.bind(window);
 const base=new URL('./',location.href);
 const home=base.href;
@@ -927,11 +944,11 @@ const saveKeys=new Set([CORE,'ro-survivors.account.v1','ro-survivors.achievement
 const validName=name=>/^[\p{L}\p{N} _-]{2,16}$/u.test(name);
 let client,user=null,rows=[],busy=false,entered=false;
 function message(text){msg.textContent=text;}
-function show(view){for(const v of ['login','profile','roles'])$('private-'+v).hidden=v!==view;$('private-logout').hidden=!user;}
+function show(view){$('private-tab-login').hidden=view!=='login';$('private-tab-register').hidden=view!=='login';for(const v of ['login','profile','roles'])$('private-'+v).hidden=v!==view;$('private-logout').hidden=!user;}
 function err(e){return String(e?.message||e?.code||'未知錯誤').slice(0,300);}
 async function work(fn){if(busy)return;busy=true;try{await fn();}catch(e){message('操作失敗：'+err(e));}finally{busy=false;}}
 function checked(result){if(result.error)throw result.error;return result.data;}
-function showLogin(){user=null;rows=[];show('login');message('請登入或註冊私人伺服器帳號。');}
+function showLogin(){user=null;rows=[];authTab(false);show('login');message('請登入或註冊私人伺服器帳號。');}
 async function readRoles(){
  rows=checked(await client.from('ro_characters').select('id,slot,name,job,base_level,job_level,zeny,save_data').eq('owner_id',user.id).order('slot'))||[];
  const select=$('private-role'), prev=select.value;select.replaceChildren();
@@ -946,6 +963,10 @@ async function loadUser(session){
  const profile=checked(await client.from('ro_player_profiles').select('username').eq('id',user.id).maybeSingle());
  if(!profile){show('profile');message('第一次登入，請設定遊戲帳號名稱。');return;}
  await readRoles();
+ const params=new URLSearchParams(location.search),requested=params.get('role'),createSlot=Number(params.get('create'));
+ if(requested){const row=rows.find(r=>r.id===requested);if(row){await launch(row);return;}}
+ if(Number.isInteger(createSlot)&&createSlot>=1&&createSlot<=15&&!rows.some(r=>r.slot===createSlot)){await launch({slot:createSlot},true);return;}
+ await launch({},false,true);
 }
 function defaultChar(row){return {id:row.id,slot:0,name:row.name,job:'swordsman',look:{gender:'m',hair:1,hairColor:0,cloth:0},createdAt:Date.now(),record:{bestTime:0,bestLevel:0,bestKills:0,totalKills:0,runs:0,wins:0},level:1,exp:0,jobLevel:1,jobExp:0,talents:{},stats:{str:1,agi:1,vit:1,int:1,dex:1,luk:1},inventory:[],cards:{},equipped:{},starterGiven:false,levelRules:5};}
 function restoreStorage(row,temp){
@@ -1011,25 +1032,39 @@ async function nativeCreation(row,temp,visible,readyButton){
  void(async()=>{
   const initial=await waitFor(()=>visible('charselect')?'ready':visible('splash')&&readyButton('sp-town'),90000);
   if(initial&&initial!=='ready')initial.click();
-  const create=await waitFor(()=>visible('charselect')&&readyButton('btn-create'),90000);
-  if(create)create.click();else status.textContent='請手動點擊南門，再選擇空欄位與建立角色。';
+  const create=await waitFor(()=>visible('charcreate')?'already-open':visible('charselect')&&readyButton('btn-create'),90000);
+  if(create==='already-open')return;if(create)create.click();else status.textContent='請手動點擊南門，再選擇空欄位與建立角色。';
  })();
  const watcher=setInterval(()=>{const char=capture();if(!char)return;clearInterval(watcher);draft=char;
   // Native selector's synchronous refresh has finished, including starter equipment.
   void persist();
  },200);
 }
-async function launch(row,creating=false){
- if(!creating&&!validName(row.name))throw Error('原版組隊名稱須為 2–16 字，只能使用文字、數字、空格、底線或連字號。');
+function roleRoute(key,value){const u=new URL(home);u.searchParams.set('v','5');u.searchParams.set(key,String(value));location.assign(u.href);}
+async function nativeSelection(visible,readyButton){
+ const status=$('private-save-status');status.textContent='私人伺服器 · 原版角色選擇';$('private-save-now').hidden=true;
+ $('private-back').textContent='登出';$('private-back').onclick=async()=>{try{await client.auth.signOut({scope:'local'});location.assign(home);}catch(e){status.textContent='登出失敗：'+err(e);}};
+ const slot=()=>Number(document.querySelector('#slots .slot.selected')?.dataset.i)+1;
+ const choose=(create=false,n=slot())=>{if(!Number.isInteger(n)||n<1||n>15)return;const row=rows.find(r=>r.slot===n);if(row&&!create)roleRoute('role',row.id);else if(!row)roleRoute('create',n);};
+ document.addEventListener('click',e=>{if(!visible('charselect'))return;const b=e.target.closest?.('#btn-create,#btn-play,#btn-town');if(b){e.preventDefault();e.stopImmediatePropagation();choose(b.id==='btn-create');return;}const cell=e.target.closest?.('#slots .slot');if(cell){const n=Number(cell.dataset.i)+1,now=performance.now();if(nativeSelection.last?.n===n&&now-nativeSelection.last.t<450){e.preventDefault();e.stopImmediatePropagation();choose(false,n);}nativeSelection.last={n,t:now};}},true);
+ document.addEventListener('dragstart',e=>{if(e.target.closest?.('#slots'))e.preventDefault();},true);
+ document.addEventListener('keydown',e=>{if(visible('charselect')&&e.key==='Enter'&&!e.target.closest?.('input,textarea')){e.preventDefault();e.stopImmediatePropagation();choose();}},true);
+ const initial=await waitFor(()=>visible('charselect')?'ready':readyButton('sp-town'),90000);
+ if(initial&&initial!=='ready')initial.click();
+ const ready=await waitFor(()=>visible('charselect'),90000);if(!ready)status.textContent='請點擊原版南門按鈕進入角色選擇';
+}
+async function launch(row,creating=false,selecting=false){
+ if(!creating&&!selecting&&!validName(row.name))throw Error('原版組隊名稱須為 2–16 字，只能使用文字、數字、空格、底線或連字號。');
  // Fetch current save instead of trusting stale selection data.
  message('正在讀取雲端角色存檔…');
- if(!creating)row=checked(await client.from('ro_characters').select('id,slot,name,save_data').eq('id',row.id).eq('owner_id',user.id).abortSignal(AbortSignal.timeout(20000)).single());
+ if(!creating&&!selecting)row=checked(await client.from('ro_characters').select('id,slot,name,save_data').eq('id',row.id).eq('owner_id',user.id).abortSignal(AbortSignal.timeout(20000)).single());
  message('正在載入角色與原版遊戲…');$('private-roles').hidden=true;$('private-logout').hidden=true;
- const temp=memoryStorage();if(creating){document.body.classList.add('private-native-create');temp.setItem(CORE,'[]');}else restoreStorage(row,temp);
+ restoreNativeSplash();
+ const temp=memoryStorage();if(selecting){document.body.classList.add('private-native-select');const chars=rows.map(r=>{let c;try{c=JSON.parse(r.save_data?.storage?.[CORE]||'[]').find(x=>x.id===r.id);}catch{}return {...(c||defaultChar(r)),id:r.id,slot:r.slot-1,name:r.name};});temp.setItem(CORE,JSON.stringify(chars));}else if(creating){document.body.classList.add('private-native-create');temp.setItem(CORE,'[]');}else restoreStorage(row,temp);
  // Keep the Supabase auth adapter on the real sessionStorage; the engine receives isolated stores.
  Object.defineProperty(window,'localStorage',{value:temp,configurable:false,writable:false});
  Object.defineProperty(window,'sessionStorage',{value:memoryStorage(),configurable:false,writable:false});
- if(window.indexedDB){const suffix='ro-private-world-'+(creating?'create-'+user.id:row.id)+'-';const proto=IDBFactory.prototype;for(const method of ['open','deleteDatabase']){const original=proto[method];Object.defineProperty(proto,method,{value:function(name,...args){return original.call(this,suffix+String(name),...args)}});}}
+ if(window.indexedDB){const suffix='ro-private-world-'+(selecting?'select-'+user.id:creating?'create-'+user.id:row.id)+'-';const proto=IDBFactory.prototype;for(const method of ['open','deleteDatabase']){const original=proto[method];Object.defineProperty(proto,method,{value:function(name,...args){return original.call(this,suffix+String(name),...args)}});}}
  const sw={controller:null,register:async()=>{throw Error('私人入口不啟用 Service Worker')},getRegistrations:async()=>[],getRegistration:async()=>undefined,addEventListener(){},removeEventListener(){},startMessages(){}};
  Object.defineProperty(navigator,'serviceWorker',{value:sw,configurable:false});
  const partyConfigURL=new URL('./standalone-party-config.json',base).href,townConfigURL=new URL('./standalone-town-config.json',base).href;
@@ -1047,6 +1082,7 @@ async function launch(row,creating=false){
  $('private-back').onclick=()=>location.assign(home);
  const visible=id=>{const el=$(id);return !!el&&!el.classList.contains('hidden')&&!el.hidden;};
  const readyButton=id=>{const b=$(id);return b&&!b.disabled&&typeof b.onclick==='function'?b:null;};
+ if(selecting){void nativeSelection(visible,readyButton).catch(e=>{status.textContent='角色選擇失敗：'+err(e);});return;}
  if(creating){
   await nativeCreation(row,temp,visible,readyButton);return;
  }
@@ -1078,9 +1114,9 @@ async function launch(row,creating=false){
 try{
  const {createClient}=await import('./vendor/supabase-client.js');
  client=createClient(SUPA,KEY,{auth:{storage:authStorage,storageKey:'ro-private-game-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- $('private-login').onsubmit=e=>{e.preventDefault();work(async()=>{const email=$('private-email').value.trim(),password=$('private-password').value;$('private-password').value='';message('登入中…');const data=checked(await client.auth.signInWithPassword({email,password}));await loadUser(data.session);});};
+ $('private-login').onsubmit=e=>{e.preventDefault();work(async()=>{const email=$('private-email').value.trim(),password=$('private-password').value;$('private-password').value='';message(registerMode?'註冊中…':'登入中…');if(registerMode){if(!email||password.length<10)throw Error('請輸入有效 Email，註冊密碼至少 10 字元。');const data=checked(await client.auth.signUp({email,password,options:{emailRedirectTo:home}}));if(data.session)await loadUser(data.session);else message('已送出註冊，請確認信箱或聯絡管理員。');}else{const data=checked(await client.auth.signInWithPassword({email,password}));await loadUser(data.session);}});};
  $('private-register').onclick=()=>work(async()=>{const email=$('private-email').value.trim(),password=$('private-password').value;if(!$('private-email').checkValidity()||password.length<10)throw Error('請輸入有效 Email，註冊密碼至少 10 字元。');$('private-password').value='';const data=checked(await client.auth.signUp({email,password,options:{emailRedirectTo:home}}));if(data.session)await loadUser(data.session);else message('已送出註冊，請依信箱驗證指示完成，或聯絡管理員。');});
- $('private-profile').onsubmit=e=>{e.preventDefault();work(async()=>{const username=$('private-username').value.trim();if(!/^[A-Za-z0-9_]{3,16}$/.test(username))throw Error('帳號名稱格式錯誤');checked(await client.from('ro_player_profiles').insert({id:user.id,username}));await readRoles();});};
+ $('private-profile').onsubmit=e=>{e.preventDefault();work(async()=>{const username=$('private-username').value.trim();if(!/^[A-Za-z0-9_]{3,16}$/.test(username))throw Error('帳號名稱格式錯誤');checked(await client.from('ro_player_profiles').insert({id:user.id,username}));await readRoles();await launch({},false,true);});};
  $('private-create').onsubmit=e=>{e.preventDefault();work(async()=>{const slot=Array.from({length:15},(_,i)=>i+1).find(n=>!rows.some(r=>r.slot===n));if(!slot)throw Error('角色欄位已滿');try{await launch({slot},true);}catch(e){$('private-retry').hidden=false;throw e;}});};
  $('private-logout').onclick=()=>work(async()=>{checked(await client.auth.signOut({scope:'local'}));showLogin();});
  $('private-start').onclick=()=>work(async()=>{const row=rows.find(r=>r.id===$('private-role').value);if(!row)throw Error('請先選擇角色');try{await launch(row);}catch(e){$('private-retry').hidden=false;throw e;}});
