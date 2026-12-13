@@ -977,7 +977,8 @@ function enableSave(row,temp){
 async function launch(row){
  if(!validName(row.name))throw Error('原版組隊名稱須為 2–16 字，只能使用文字、數字、空格、底線或連字號。');
  // Fetch current save instead of trusting stale selection data.
- row=checked(await client.from('ro_characters').select('id,slot,name,save_data').eq('id',row.id).eq('owner_id',user.id).single());
+ message('正在讀取雲端角色存檔…');
+ row=checked(await client.from('ro_characters').select('id,slot,name,save_data').eq('id',row.id).eq('owner_id',user.id).abortSignal(AbortSignal.timeout(20000)).single());
  message('正在載入角色與原版遊戲…');$('private-roles').hidden=true;$('private-logout').hidden=true;
  const temp=memoryStorage();restoreStorage(row,temp);
  // Keep the Supabase auth adapter on the real sessionStorage; the engine receives isolated stores.
@@ -991,13 +992,39 @@ async function launch(row){
  window.fetch=function(input,init){const u=new URL(typeof input==='string'||input instanceof URL?String(input):input.url,base);u.search='';u.hash='';const cfg=configs.get(u.href);return cfg?Promise.resolve(new Response(JSON.stringify(cfg),{status:200,headers:{'Content-Type':'application/json'}})):originalFetch(input,init);};
  // The existing room server may be asleep; warm it without blocking local game loading.
  originalFetch(PARTY+'health',{cache:'no-store',signal:AbortSignal.timeout(90000)}).catch(()=>{});
- await import('./build/main-B5fPZH1M.js');
- const save=enableSave(row,temp);entered=true;$('private-trial-badge').hidden=false;
- // Native splash -> native character select -> South Gate, using the game's existing buttons.
- const splash=await waitFor(()=>{const b=$('sp-town');return b&&!b.disabled&&typeof b.onclick==='function'?b:null;});
- if(splash){splash.click();const btn=await waitFor(()=>{const b=$('btn-play');return !$('charselect').classList.contains('hidden')&&b&&!b.disabled&&typeof b.onclick==='function'?b:null;},30000);if(btn)btn.click();}
- // If auto navigation isn't available, leave native controls accessible.
- $('private-gate').hidden=true;save().catch(()=>{});
+ // The engine initializes asynchronously after import. Never cover its native loader
+ // while waiting for the splash or character-selection controls.
+ message('正在下載原版遊戲引擎…');
+ let importTimer;try{await Promise.race([import('./build/main-B5fPZH1M.js'),new Promise((_,reject)=>{importTimer=setTimeout(()=>reject(Error('遊戲引擎下載逾時，請重新載入')),90000);})]);}finally{clearTimeout(importTimer);}
+ $('private-gate').hidden=true;$('private-trial-badge').hidden=false;
+ const status=$('private-save-status'), saveButton=$('private-save-now');
+ status.textContent='遊戲載入中（可使用原版南門按鈕）';saveButton.disabled=true;
+ $('private-back').onclick=()=>location.assign(home);
+ const visible=id=>{const el=$(id);return !!el&&!el.classList.contains('hidden')&&!el.hidden;};
+ const readyButton=id=>{const b=$(id);return b&&!b.disabled&&typeof b.onclick==='function'?b:null;};
+ // Do not block the player behind the private login gate. The native splash shows
+ // the real asset progress and remains clickable if automatic navigation fails.
+ void (async()=>{
+  try{
+   const initial=await waitFor(()=>{
+    if(visible('charselect')||visible('lobby-ui'))return 'already-entered';
+    const b=readyButton('sp-town');return visible('splash')&&b?b:null;
+   },90000);
+   if(initial&&initial!=='already-entered'&&visible('splash'))initial.click();
+   const selection=await waitFor(()=>{
+    if(visible('lobby-ui')||visible('hud'))return 'already-entered';
+    if(visible('charselect'))return readyButton('btn-town')||readyButton('btn-play');
+    return null;
+   },45000);
+   // btn-town always enters South Gate, even if the player used the normal play button.
+   if(selection&&selection!=='already-entered'&&visible('charselect'))selection.click();
+   if(!selection){status.textContent='請使用原版南門組隊聊天按鈕';}
+   // Enable saving only when native character controls or an actual game scene are ready.
+   const ready=await waitFor(()=>visible('charselect')||visible('lobby-ui')||visible('hud')||readyButton('btn-play'),120000);
+   if(!ready){status.textContent='遊戲尚未就緒；請重新載入或使用原版按鈕';return;}
+   enableSave(row,temp);entered=true;saveButton.disabled=false;status.textContent='私人伺服器｜雲端存檔已啟用';
+  }catch(e){status.textContent='自動進入失敗：'+err(e)+'；請使用原版南門按鈕';}
+ })();
 }
 try{
  const {createClient}=await import('./vendor/supabase-client.js');
