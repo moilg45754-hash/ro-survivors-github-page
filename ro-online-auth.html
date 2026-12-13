@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RO Survivors｜私人帳號連線測試</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#28476b,#111b2b 65%);color:#e7eef8;font:16px/1.6 system-ui,sans-serif}main{width:min(100%,440px);padding:30px;background:#18283b;border:1px solid #537192;border-radius:18px;box-shadow:0 15px 55px #0008}h1{font-size:25px;color:#f6d38a;margin:0}h2{font-size:18px;margin-top:8px}p{color:#b6c7db;font-size:14px}label{display:block;margin-top:15px}input,button{width:100%;font:inherit;border-radius:8px;padding:11px;margin-top:6px}input{background:#101b2a;color:white;border:1px solid #607c9c}button{background:#daba76;border:0;color:#172337;font-weight:bold;cursor:pointer}button:disabled{opacity:.5;cursor:wait}#logout{background:#3b516d;color:#fff}#status{margin-top:16px;min-height:24px;overflow-wrap:anywhere}#status.ok{color:#86efac}#status.error{color:#fca5a5}[hidden]{display:none!important}small{color:#a6b7ca}a{color:#b8d5ff}
+</style>
+</head>
+<body><main>
+<h1>RO Survivors</h1><h2>私人帳號｜網頁登入測試</h2>
+<p>使用你在私人 Supabase 建立的測試帳號。本頁只驗證帳號，尚未連接遊戲角色、組隊或交易。</p>
+<form id="login"><label for="email">電子郵件</label><input id="email" type="email" autocomplete="username" required><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" required><button id="submit" disabled>登入測試</button></form>
+<section id="account" hidden><p>目前已驗證登入：<strong id="who"></strong></p><button id="logout">登出</button></section>
+<div id="status" role="status" aria-live="polite">正在初始化…</div>
+<small>測試登入狀態僅保留在本分頁，不會傳送至原作者的遊戲服務。</small><p><a href="./">返回原版遊戲（獨立登入）</a></p>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+function status(message, kind=''){ $('status').textContent=message; $('status').className=kind; }
+function show(user){ $('login').hidden=!!user; $('account').hidden=!user; $('who').textContent=user?.email||''; }
+function errorText(error){const code=error?.code;const known={invalid_credentials:'帳號或密碼錯誤。',email_not_confirmed:'請先驗證電子郵件。',email_provider_disabled:'請在 Supabase 啟用 Email provider。',over_request_rate_limit:'操作太頻繁，請稍後再試。'};return known[code]||'登入服務未能完成操作，請確認網路與 Supabase 設定。'+(typeof code==='string'&&/^[a-z0-9_]{1,60}$/.test(code)?' ('+code+')':'');}
+try {
+ const {createClient}=await import('./vendor/supabase-client.js');
+ const client=createClient('https://ebyutollcjcbxsvfpfzg.supabase.co','sb_publishable__tHDotSKNrKx-dHgWa69qA_USu7nzDS',{auth:{storage:sessionStorage,storageKey:'ro-private-auth-test-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+ $('login').addEventListener('submit',async event=>{event.preventDefault();$('submit').disabled=true;status('正在驗證…');const password=$('password').value; $('password').value='';try{const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password});if(error)throw error;if(!data.user||!data.session)throw new Error('no session');show(data.user);status('SUCCESS：私人雲端帳號登入成功！','ok');}catch(error){show(null);status(errorText(error),'error');}finally{$('submit').disabled=false;}});
+ $('logout').addEventListener('click',async()=>{$('logout').disabled=true;try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;show(null);status('已登出。','ok');}catch(error){status(errorText(error),'error');}finally{$('logout').disabled=false;}});
+ const {data:{session},error}=await client.auth.getSession(); if(error)throw error;
+ if(session){const {data,error}=await client.auth.getUser();if(error){await client.auth.signOut({scope:'local'});status(errorText(error),'error');}else{show(data.user);status('已驗證本分頁登入狀態。','ok');}}
+ else status('請輸入測試帳號。');
+ $('submit').disabled=false;
+} catch(error){status('初始化失敗：請確認檔案放在遊戲資料夾內，且使用 GitHub Pages 開啟。','error');}
+</script>
+</body></html>
