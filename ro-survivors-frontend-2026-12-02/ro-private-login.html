@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant" translate="no">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://ebyutollcjcbxsvfpfzg.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>RO Survivors｜私人遊戲登入</title><link rel="icon" href="./app-icons/favicon-ro-64.png"><link rel="stylesheet" href="./build/main-hOcO6pzu.css">
+<style>
+[hidden]{display:none!important}body{margin:0}#splash{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:48px;align-items:center;justify-content:center;padding:30px max(24px,8vw) 78px;overflow:auto}.sp-card{max-height:none;max-width:420px}.sp-card .ro-body{overflow:visible}.sp-field input{width:100%;box-sizing:border-box}.private-note{font-size:13px;line-height:1.55;color:#455574}.sp-error{min-height:1.3em;overflow-wrap:anywhere}#status.ok{color:#167244}#status.error{color:#a6242d}.private-actions{display:flex;flex-direction:column;gap:8px}.private-actions button{width:100%}#play-private{opacity:.7}#splash .sp-foot{position:absolute}.sp-foot .sp-legal{font-size:11px}@media(max-width:760px){#splash{grid-template-columns:1fr;gap:20px;padding:24px 16px;align-content:start}.sp-logo-name span{font-size:64px}.sp-logo-name b{font-size:25px}#splash .sp-foot{position:relative;bottom:auto;grid-column:1;right:auto}.sp-card{justify-self:center;max-height:none}.sp-logo{zoom:1}}
+</style></head>
+<body class="sp-on"><div id="splash"><div class="sp-bg"></div><div class="sp-veil"></div><div class="sp-logo"><div class="sp-logo-name"><span>RO</span><b>Survivors</b></div><small>私人多人連線版</small></div>
+<div class="ro-window sp-card"><div class="ro-title">私人遊戲帳號</div><div class="ro-body">
+<form class="sp-pane" id="login" autocomplete="on"><label class="sp-field">電子郵件<input id="email" type="email" autocomplete="username" required></label><label class="sp-field">密碼<input id="password" type="password" autocomplete="current-password" required></label><button class="ro-btn primary sp-submit" id="submit" disabled>登入</button><button class="ro-btn sp-submit" id="open-register" type="button" disabled>註冊新帳號</button></form>
+<form class="sp-pane" id="register" hidden><label class="sp-field">電子郵件<input id="reg-email" type="email" autocomplete="email" required></label><label class="sp-field">密碼（至少 10 字元）<input id="reg-password" type="password" minlength="10" autocomplete="new-password" required></label><label class="sp-field">再次輸入密碼<input id="reg-confirm" type="password" minlength="10" autocomplete="new-password" required></label><button class="ro-btn primary sp-submit" id="register-submit">建立帳號</button><button class="ro-btn" id="back-login" type="button">返回登入</button></form>
+<section class="sp-pane" id="account" hidden><div class="private-note">已驗證登入：<strong id="who"></strong></div><p id="profile-info">正在讀取玩家資料…</p><form class="sp-pane" id="profile" hidden><label class="sp-field">遊戲帳號名稱<input id="username" type="text" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="off" required placeholder="Player01"></label><small class="private-note">3–16 個英文字母、數字或底線。</small><button class="ro-btn primary" id="save-profile">建立玩家名稱</button></form><div class="private-actions"><button class="ro-btn primary sp-submit" id="play-private" disabled hidden>進入遊戲（角色存檔開發中）</button><button class="ro-btn" id="logout">登出</button></div></section>
+<div id="status" class="sp-error" role="status" aria-live="polite">正在初始化…</div><small class="private-note">私人登入介面測試：目前尚未啟用遊戲角色、組隊或交易。不會向原作者的帳號服務傳送登入資料。</small></div></div>
+<div class="sp-foot"><p class="sp-legal">非官方免費同人遊戲。Ragnarok Online 的角色、圖像及音樂屬其原權利人。© Gravity Co., Ltd. &amp; Lee Myoung-Jin (studio DTDS)。原作者為 R 大。</p><p class="sp-meta"><a href="./legal.html" target="_blank" rel="noopener">原版遊戲法律聲明</a></p></div></div>
+<script type="module">
+const $=id=>document.getElementById(id);
+function status(message, kind=''){ $('status').textContent=message; $('status').className=kind; }
+function show(user){ $('login').hidden=!!user; $('register').hidden=true; $('account').hidden=!user; $('who').textContent=user?.email||''; $('profile').hidden=true; $('profile-info').textContent='正在讀取玩家資料…'; $('play-private').hidden=true; $('username').value=''; }
+function errorText(error){const code=error?.code;const known={invalid_credentials:'帳號或密碼錯誤。',email_not_confirmed:'請先驗證電子郵件。',email_provider_disabled:'請在 Supabase 啟用 Email provider。',over_request_rate_limit:'操作太頻繁，請稍後再試。',over_email_send_rate_limit:'寄信頻率受限，請稍後再試。',email_address_not_authorized:'目前郵件服務不允許寄信給此地址，請聯絡管理員。',user_already_exists:'此帳號已存在，請返回登入。',signup_disabled:'管理員尚未開放註冊。',weak_password:'密碼強度不足。'};return known[code]||'登入服務未能完成操作，請確認網路與 Supabase 設定。'+(typeof code==='string'&&/^[a-z0-9_]{1,60}$/.test(code)?' ('+code+')':'');}
+try {
+ const {createClient}=await import('./vendor/supabase-client.js');
+ const client=createClient('https://ebyutollcjcbxsvfpfzg.supabase.co','sb_publishable__tHDotSKNrKx-dHgWa69qA_USu7nzDS',{auth:{storage:sessionStorage,storageKey:'ro-private-game-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ let currentUser=null;
+ async function loadProfile(user){
+   currentUser=user;show(user);
+   const {data,error}=await client.from('ro_player_profiles').select('username').eq('id',user.id).maybeSingle();
+   if(error){$('profile-info').textContent='讀取失敗。請重新登入後重試。';status('玩家資料讀取失敗：'+(error.code||'unknown'),'error');return;}
+   if(data){$('play-private').hidden=false; $('profile-info').textContent='你的遊戲帳號名稱：'+data.username;status('私人帳號登入成功！','ok');}
+   else{$('profile-info').textContent='尚未建立遊戲帳號名稱。';$('profile').hidden=false;status('請設定你的遊戲帳號名稱。','ok');}
+ }
+ $('profile').addEventListener('submit',async event=>{
+   event.preventDefault();if(!currentUser)return;const user=currentUser;const username=$('username').value.trim();if(!/^[A-Za-z0-9_]{3,16}$/.test(username)){status('名稱格式錯誤。','error');return;}
+   $('save-profile').disabled=true;$('logout').disabled=true;status('正在建立玩家資料…');
+   try{const {error}=await client.from('ro_player_profiles').insert({id:user.id,username});if(error){if(error.code==='23505'){const {data,error:readError}=await client.from('ro_player_profiles').select('username').eq('id',user.id).maybeSingle();if(!readError&&data){await loadProfile(user);return;}status('這個名稱已被使用，請換一個名稱。','error');return;}throw error;}await loadProfile(user);}catch(error){status('建立失敗：'+(error.code||'unknown')+'。請確認資料表與權限設定。','error');}finally{$('save-profile').disabled=false;$('logout').disabled=false;}
+ });
+ $('login').addEventListener('submit',async event=>{event.preventDefault();$('submit').disabled=true;status('正在驗證…');const password=$('password').value; $('password').value='';try{const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password});if(error)throw error;if(!data.user||!data.session)throw new Error('no session');await loadProfile(data.user);}catch(error){show(null);status(errorText(error),'error');}finally{$('submit').disabled=false;}});
+ $('open-register').addEventListener('click',()=>{$('login').hidden=true;$('register').hidden=false;$('reg-email').value=$('email').value;status('請使用自己的電子郵件註冊。');});
+ $('back-login').addEventListener('click',()=>{show(null);$('reg-password').value='';$('reg-confirm').value='';status('請登入。');});
+ $('register').addEventListener('submit',async event=>{
+   event.preventDefault();if(currentUser)return;
+   const email=$('reg-email').value.trim(), password=$('reg-password').value;
+   if(password.length<10||password!==$('reg-confirm').value){status('密碼須至少 10 字元且兩次輸入一致。','error');return;}
+   $('register-submit').disabled=true;$('back-login').disabled=true;
+   $('reg-password').value='';$('reg-confirm').value='';status('正在送出註冊…');
+   try{const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://moilg45754-hash.github.io/ro-survivors-github-page/ro-private-login.html'}});if(error)throw error;
+     if(data.session&&data.user){await loadProfile(data.user);}
+     else{show(null);$('email').value=email;status('若此信箱可註冊，請查收驗證信並依信件指示完成驗證，再登入。若未收到，請聯絡管理員。','ok');}
+   }catch(error){status(errorText(error),'error');}finally{$('register-submit').disabled=false;$('back-login').disabled=false;}
+ });
+ $('logout').addEventListener('click',async()=>{$('logout').disabled=true;try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;currentUser=null;show(null);status('已登出。','ok');}catch(error){status(errorText(error),'error');}finally{$('logout').disabled=false;}});
+ const {data:{session},error}=await client.auth.getSession(); if(error)throw error;
+ if(location.hash.includes('access_token=')||location.hash.includes('error='))history.replaceState(null,'',location.pathname+location.search);
+ if(session){const {data,error}=await client.auth.getUser();if(error){await client.auth.signOut({scope:'local'});status(errorText(error),'error');}else{await loadProfile(data.user);}}
+ else status('請輸入私人遊戲帳號。');
+ $('submit').disabled=false;$('open-register').disabled=false;
+} catch(error){status('初始化失敗：請確認檔案放在遊戲資料夾內，且使用 GitHub Pages 開啟。','error');}
+</script></body></html>
